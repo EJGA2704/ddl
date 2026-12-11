@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Infortec Forensic Portal · Auditoría BD I.E.S. Jacarandá</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- AlaSQL: Motor SQL real en memoria para ejecutar DDL y DML en tiempo real -->
+  <script src="https://cdn.jsdelivr.net/npm/alasql@4.4.0/dist/alasql.min.js"></script>
+  <!-- Fuentes Google: Plus Jakarta Sans y JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome para iconos corporativos y forenses -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            infortec: {
+              navy: '#0B2545',
+              deep: '#0F3460',
+              blue: '#0284C7',
+              cyan: '#00A8E8',
+              light: '#F0F9FF',
+              surface: '#F8FAFC',
+              border: '#E2E8F0'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Scrollbars limpios estilo portal SaaS / Consultoría IT */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18); }
+      50% { box-shadow: 0 0 0 6px rgba(0, 168, 232, 0.28); }
+    }
+    .active-step-ring {
+      animation: pulseRing 2.2s infinite;
+    }
+
+    @keyframes fadeInSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeInSlide 0.3s ease-out forwards;
+    }
+
+    /* Patrón técnico sutil de cuadrícula IT en el fondo */
+    .bg-tech-grid {
+      background-color: #F8FAFC;
+      background-image: radial-gradient(#CBD5E1 0.85px, transparent 0.85px);
+      background-size: 22px 22px;
+    }
+  </style>
+</head>
+<body class="bg-tech-grid text-slate-800 font-sans min-h-screen flex flex-col selection:bg-infortec-blue selection:text-white">
+
+  <!-- BARRA SUPERIOR CORPORATIVA ESTILO INFORTEC + ESCUDO I.E.S. JACARANDÁ -->
+  <header class="bg-infortec-navy text-white border-b border-infortec-deep sticky top-0 z-30 shadow-md">
+    <!-- Franja superior fina estilo consultoría tecnológica -->
+    <div class="bg-[#071930] border-b border-white/10 px-4 sm:px-6 py-1.5 text-[11px] font-mono text-slate-300">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center gap-1.5 text-infortec-cyan font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            INFORTEC · DIVISIÓN DE CIBERSEGURIDAD & BASES DE DATOS
+          </span>
+          <span class="hidden md:inline text-slate-500">|</span>
+          <span class="hidden md:inline text-slate-300">Ticket de Auditoría: <strong class="text-white">#INF-2026-JAC</strong></span>
+        </div>
+        <div class="flex items-center gap-4 text-slate-300">
+          <span>Cliente: <strong class="text-white">I.E.S. Jacarandá (Brenes - Sevilla)</strong></span>
+          <span class="hidden sm:inline text-emerald-400"><i class="fa-solid fa-server mr-1"></i>Motor SQL Activo</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cabecera principal -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <!-- Escudo oficial del I.E.S. Jacarandá - Brenes, Sevilla -->
+        <div class="w-14 h-14 rounded-full bg-white p-1 shadow-md flex items-center justify-center shrink-0 ring-2 ring-infortec-cyan">
+          <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Escudo I.E.S. Jacarandá Brenes-Sevilla">
+            <defs>
+              <path id="topArc" d="M 28,100 A 72,72 0 1,1 172,100" />
+              <path id="bottomArc" d="M 176,104 A 76,76 0 0,1 24,104" />
+            </defs>
+            <text fill="#0B2545" font-size="16.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif" letter-spacing="1.6">
+              <textPath href="#topArc" startOffset="50%" text-anchor="middle">I.E.S. JACARANDÁ</textPath>
+            </text>
+            <text fill="#0B2545" font-size="15.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif" letter-spacing="1.5">
+              <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">BRENES-SEVILLA</textPath>
+            </text>
+            <g transform="translate(0, 4)">
+              <path d="M 44,124 Q 72,115 98,128 Q 124,115 152,124 L 156,74 Q 124,66 98,80 Q 72,66 40,74 Z" fill="#86a373" stroke="#1f2937" stroke-width="2"/>
+              <path d="M 48,120 Q 74,111 98,124 Q 122,111 148,120 L 151,70 Q 122,62 98,76 Q 74,62 45,70 Z" fill="#b7d49c" stroke="#1f2937" stroke-width="2"/>
+              <path d="M 52,116 Q 76,108 98,120 L 98,73 Q 76,61 50,68 Z" fill="#e9f7d9" stroke="#1f2937" stroke-width="2"/>
+              <path d="M 144,116 Q 120,108 98,120 L 98,73 Q 120,61 146,68 Z" fill="#dff2c7" stroke="#1f2937" stroke-width="2"/>
+            </g>
+            <g>
+              <path d="M 66,158 Q 108,108 152,32" fill="none" stroke="#1f2937" stroke-width="2.5" stroke-linecap="round"/>
+              <ellipse cx="96" cy="112" rx="11" ry="5.5" transform="rotate(-55 96 112)" fill="#4cb57a" stroke="#1f2937" stroke-width="1.8"/>
+              <ellipse cx="107" cy="96" rx="11" ry="5.5" transform="rotate(-55 107 96)" fill="#4cb57a" stroke="#1f2937" stroke-width="1.8"/>
+              <ellipse cx="118" cy="80" rx="11" ry="5.5" transform="rotate(-55 118 80)" fill="#4cb57a" stroke="#1f2937" stroke-width="1.8"/>
+              <ellipse cx="129" cy="64" rx="11" ry="5.5" transform="rotate(-55 129 64)" fill="#4cb57a" stroke="#1f2937" stroke-width="1.8"/>
+              <ellipse cx="140" cy="48" rx="10.5" ry="5" transform="rotate(-55 140 48)" fill="#4cb57a" stroke="#1f2937" stroke-width="1.8"/>
+              <ellipse cx="152" cy="30" rx="11" ry="5.5" transform="rotate(-62 152 30)" fill="#4cb57a" stroke="#1f2937" stroke-width="1.8"/>
+              <ellipse cx="112" cy="118" rx="11" ry="5.5" transform="rotate(-12 112 118)" fill="#5ec489" stroke="#1f2937" stroke-width="1.8"/>
+              <ellipse cx="123" cy="102" rx="11" ry="5.5" transform="rotate(-12 123 102)" fill="#5ec489" stroke="#1f2937" stroke-width="1.8"/>
+              <ellipse cx="134" cy="86" rx="11" ry="5.5" transform="rotate(-12 134 86)" fill="#5ec489" stroke="#1f2937" stroke-width="1.8"/>
+              <ellipse cx="145" cy="70" rx="11" ry="5.5" transform="rotate(-12 145 70)" fill="#5ec489" stroke="#1f2937" stroke-width="1.8"/>
+              <ellipse cx="155" cy="54" rx="10.5" ry="5" transform="rotate(-12 155 54)" fill="#5ec489" stroke="#1f2937" stroke-width="1.8"/>
+            </g>
+          </svg>
+        </div>
+
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2.5 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider bg-infortec-cyan/20 text-infortec-cyan border border-infortec-cyan/40 rounded-md">
+              <i class="fa-solid fa-shield-halved mr-1"></i>Infortec SQL Audit
+            </span>
+            <span class="text-xs text-slate-300 font-medium hidden sm:inline">Consultoría Tecnológica & Recuperación de Sistemas</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white mt-0.5">
+            SQL Mystery: <span class="text-infortec-cyan">Auditoría Forense I.E.S. Jacarandá</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Barra de progreso global y acceso al esquema BD -->
+      <div class="flex items-center gap-3.5 w-full sm:w-auto justify-between sm:justify-end">
+        <div class="flex flex-col items-end">
+          <div class="flex items-center gap-2 text-xs font-mono text-slate-300 mb-1">
+            <span>Progreso Auditoría:</span>
+            <span id="progressText" class="font-bold text-white">0 / 7 Fases</span>
+          </div>
+          <div class="w-36 sm:w-44 h-2.5 bg-infortec-deep rounded-full overflow-hidden border border-white/15">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-infortec-cyan to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <button onclick="openSchemaModal()" class="px-3.5 py-2 bg-infortec-blue hover:bg-sky-500 text-white text-xs font-bold rounded-xl border border-sky-400/30 transition flex items-center gap-1.5 shadow-sm cursor-pointer" title="Consultar estructura de tablas y columnas">
+          <i class="fa-solid fa-database"></i>
+          <span>Esquema BD</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL DIVIDIDO EN 2 PANELES CORPORATIVOS -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- PANEL IZQUIERDO (5 columnas): Fases de Auditoría, Enunciado Técnico y Expediente de Hallazgos -->
+    <section class="lg:col-span-5 flex flex-col gap-5">
+
+      <!-- Navegador de las 7 Fases -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-mono uppercase tracking-wider text-infortec-navy font-bold">
+            <i class="fa-solid fa-layer-group mr-1.5 text-infortec-blue"></i>Plan de Intervención SQL (DDL & DML)
+          </h2>
+          <span id="phaseBadge" class="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-sky-50 text-infortec-blue border border-sky-200">
+            Fase 1 de 7
+          </span>
+        </div>
+        <div id="phaseStepsContainer" class="grid grid-cols-7 gap-1.5">
+          <!-- Renderizado dinámicamente por JS -->
+        </div>
+      </div>
+
+      <!-- Tarjeta del Caso y Enunciado Actual -->
+      <div id="missionCard" class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col gap-4 relative overflow-hidden">
+        <!-- Borde superior decorativo corporativo -->
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-infortec-navy via-infortec-blue to-infortec-cyan"></div>
+
+        <div class="flex items-start justify-between gap-3 pt-1">
+          <div>
+            <span id="missionTag" class="inline-block px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-sky-50 text-infortec-blue border border-sky-200 mb-2">
+              DDL · CREATE TABLE
+            </span>
+            <h3 id="missionTitle" class="text-lg font-extrabold text-infortec-navy leading-snug">
+              1. Reconstruir la Tabla de Auditoría
+            </h3>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-infortec-blue shrink-0 shadow-xs">
+            <i id="missionIcon" class="fa-solid fa-table-columns text-lg"></i>
+          </div>
+        </div>
+
+        <!-- Contexto narrativo estilo Informe Técnico Infortec -->
+        <div class="bg-slate-50 border-l-4 border-infortec-blue rounded-r-xl p-3.5 text-sm text-slate-600 leading-relaxed">
+          <p class="text-[11px] font-mono uppercase tracking-wider text-infortec-navy font-bold mb-1">
+            <i class="fa-solid fa-file-shield mr-1 text-infortec-blue"></i>Diagnóstico Preliminar · I.E.S. Jacarandá
+          </p>
+          <p id="missionStory">
+            El sabotaje en el servidor del I.E.S. Jacarandá comenzó borrando la tabla de registros de acceso para ocultar quién entró fuera de horario.
+          </p>
+        </div>
+
+        <!-- Objetivo técnico SQL -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-mono uppercase tracking-wider text-infortec-navy font-bold">
+            <i class="fa-solid fa-code mr-1.5 text-infortec-blue"></i>Requerimiento Técnico SQL:
+          </h4>
+          <p id="missionTask" class="text-sm text-slate-700 leading-relaxed bg-sky-50/60 p-3.5 rounded-xl border border-sky-100">
+            Crea la tabla <code class="text-infortec-navy font-bold font-mono bg-white border border-slate-200 px-1.5 py-0.5 rounded">logs_acceso</code>...
+          </p>
+        </div>
+
+        <!-- Botón de Pista Progresiva y Siguiente Fase -->
+        <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+          <button id="hintBtn" onclick="toggleHint()" class="text-xs font-semibold text-infortec-navy hover:text-infortec-blue bg-slate-100 hover:bg-sky-50 border border-slate-200 hover:border-sky-200 px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-regular fa-lightbulb text-amber-500"></i>
+            <span>Consultar Guía de Sintaxis</span>
+          </button>
+
+          <button id="nextPhaseBtn" onclick="goToNextPhase()" class="hidden px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-600/20 transition flex items-center gap-1.5 cursor-pointer">
+            <span>Siguiente Fase</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <!-- Caja de pista desplegable -->
+        <div id="hintBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 font-mono leading-relaxed whitespace-pre-wrap">
+        </div>
+      </div>
+
+      <!-- Expediente de Evidencias Desbloqueadas -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex-1 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs font-mono uppercase tracking-wider text-infortec-navy font-bold">
+            <i class="fa-solid fa-folder-tree mr-1.5 text-emerald-600"></i>Bitácora de Hallazgos Forenses
+          </h3>
+          <span id="cluesCount" class="text-xs font-mono font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">0 evidencias</span>
+        </div>
+        <div id="cluesList" class="space-y-2.5 overflow-y-auto max-h-60 pr-1">
+          <div class="text-xs text-slate-500 italic bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 text-center">
+            Sin hallazgos registrados todavía. Completa la Fase 1 para reconstruir la tabla de auditoría y extraer la primera evidencia.
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- PANEL DERECHO (7 columnas): Consola SQL Profesional y Visor de Resultados -->
+    <section class="lg:col-span-7 flex flex-col gap-5">
+
+      <!-- Editor de Consultas SQL (Tarjeta blanca corporativa con consola oscura de alto contraste) -->
+      <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
+        <!-- Barra superior del editor -->
+        <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-infortec-navy"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-infortec-blue"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-infortec-cyan"></span>
+            <span class="ml-1.5 text-xs font-mono font-semibold text-infortec-navy">infortec_sql_console.sql</span>
+          </div>
+
+          <!-- Consultas rápidas de inspección -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[11px] font-mono text-slate-500 mr-1 hidden sm:inline">Explorar tabla:</span>
+            <button onclick="quickInspect('SELECT * FROM alumnos;')" class="px-2.5 py-1 text-[11px] font-mono font-semibold bg-white hover:bg-sky-50 text-infortec-navy hover:text-infortec-blue rounded-lg border border-slate-200 hover:border-sky-300 transition cursor-pointer shadow-2xs">
+              alumnos
+            </button>
+            <button onclick="quickInspect('SELECT * FROM notas;')" class="px-2.5 py-1 text-[11px] font-mono font-semibold bg-white hover:bg-sky-50 text-infortec-navy hover:text-infortec-blue rounded-lg border border-slate-200 hover:border-sky-300 transition cursor-pointer shadow-2xs">
+              notas
+            </button>
+            <button onclick="quickInspect('SELECT * FROM logs_acceso;')" class="px-2.5 py-1 text-[11px] font-mono font-semibold bg-white hover:bg-sky-50 text-infortec-navy hover:text-infortec-blue rounded-lg border border-slate-200 hover:border-sky-300 transition cursor-pointer shadow-2xs">
+              logs_acceso
+            </button>
+            <button onclick="quickInspect('SELECT * FROM permisos_admin;')" class="px-2.5 py-1 text-[11px] font-mono font-semibold bg-white hover:bg-sky-50 text-infortec-navy hover:text-infortec-blue rounded-lg border border-slate-200 hover:border-sky-300 transition cursor-pointer shadow-2xs">
+              permisos_admin
+            </button>
+          </div>
+        </div>
+
+        <!-- Textarea del editor SQL (Terminal oscura elegante estilo IDE corporativo) -->
+        <div class="relative bg-[#0B192C]">
+          <textarea
+            id="sqlEditor"
+            rows="6"
+            spellcheck="false"
+            placeholder="-- Escribe aquí tu sentencia SQL (DDL o DML) o ejecuta consultas SELECT para auditar las tablas..."
+            class="w-full bg-[#0B192C] text-sky-300 font-mono text-sm p-4 focus:outline-none focus:ring-2 focus:ring-infortec-cyan/60 resize-y leading-relaxed placeholder:text-slate-500"
+          ></textarea>
+        </div>
+
+        <!-- Botonera de ejecución -->
+        <div class="bg-slate-50 px-4 py-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <button
+              onclick="executeUserSQL()"
+              class="px-5 py-2.5 bg-infortec-blue hover:bg-sky-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition flex items-center gap-2 cursor-pointer"
+            >
+              <i class="fa-solid fa-play"></i>
+              <span>Ejecutar Sentencia SQL</span>
+            </button>
+
+            <button
+              onclick="clearEditor()"
+              class="px-3.5 py-2.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-xl border border-slate-300 transition cursor-pointer"
+            >
+              <i class="fa-solid fa-eraser mr-1 text-slate-500"></i>Limpiar
+            </button>
+          </div>
+
+          <button
+            onclick="resetCurrentPhase()"
+            class="px-3 py-2 text-xs font-mono font-medium text-slate-500 hover:text-infortec-navy transition flex items-center gap-1.5 cursor-pointer"
+            title="Restaurar estado de la fase actual"
+          >
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>Restaurar Fase</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Consola de Salida y Resultados de Tablas -->
+      <div class="bg-white border border-slate-200 rounded-2xl shadow-sm flex-1 flex flex-col overflow-hidden min-h-[310px]">
+        <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+          <span class="text-xs font-mono uppercase tracking-wider text-infortec-navy font-bold">
+            <i class="fa-solid fa-terminal mr-1.5 text-infortec-blue"></i>Salida de Auditoría & Resultados SQL
+          </span>
+          <span id="queryStatusBadge" class="text-[11px] font-mono font-medium text-slate-500 bg-white px-2.5 py-0.5 rounded-md border border-slate-200">
+            Listo para ejecutar
+          </span>
+        </div>
+
+        <div id="consoleOutput" class="p-4 flex-1 overflow-auto space-y-4 font-mono text-xs bg-white">
+          <div class="text-slate-600 bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex items-center gap-2.5">
+            <i class="fa-solid fa-circle-info text-infortec-blue text-sm"></i>
+            <span>Entorno de auditoría <strong class="text-infortec-navy">Infortec Forensic DB</strong> conectado a <strong class="text-infortec-navy">ies_jacaranda_2026</strong>. Escribe una sentencia SQL o resuelve la Fase 1.</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- PIE DE PÁGINA CORPORATIVO -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 sm:px-6 text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <span><strong class="text-infortec-navy">Infortec</strong> · Soluciones Tecnológicas & Ciberseguridad</span>
+      <span class="font-mono text-[11px]">Entorno Educativo SQL DDL/DML · I.E.S. Jacarandá (Brenes, Sevilla)</span>
+    </div>
+  </footer>
+
+  <!-- MODAL DE ESQUEMA ACTUAL DE LA BASE DE DATOS -->
+  <div id="schemaModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+      <div class="px-5 py-4 bg-infortec-navy text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-diagram-project text-infortec-cyan text-lg"></i>
+          <h3 class="font-bold text-white text-base">Arquitectura de Base de Datos · I.E.S. Jacarandá</h3>
+        </div>
+        <button onclick="closeSchemaModal()" class="text-slate-300 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div id="schemaModalContent" class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50">
+        <!-- Generado dinámicamente -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL FINAL DE RESOLUCIÓN DEL CASO (INFORME EJECUTIVO INFORTEC · JUAN PONCE) -->
+  <div id="victoryModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-fade-in relative">
+      <!-- Cabecera ejecutiva azul marino -->
+      <div class="bg-infortec-navy text-white px-6 py-6 text-center relative overflow-hidden">
+        <div class="w-20 h-20 rounded-full bg-white p-1.5 shadow-lg ring-4 ring-infortec-cyan mx-auto mb-3">
+          <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <path id="topArcV" d="M 28,100 A 72,72 0 1,1 172,100" />
+              <path id="bottomArcV" d="M 176,104 A 76,76 0 0,1 24,104" />
+            </defs>
+            <text fill="#0B2545" font-size="16.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif" letter-spacing="1.6">
+              <textPath href="#topArcV" startOffset="50%" text-anchor="middle">I.E.S. JACARANDÁ</textPath>
+            </text>
+            <text fill="#0B2545" font-size="15.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif" letter-spacing="1.5">
+              <textPath href="#bottomArcV" startOffset="50%" text-anchor="middle">BRENES-SEVILLA</textPath>
+            </text>
+            <g transform="translate(0, 4)">
+              <path d="M 44,124 Q 72,115 98,128 Q 124,115 152,124 L 156,74 Q 124,66 98,80 Q 72,66 40,74 Z" fill="#86a373" stroke="#1f2937" stroke-width="2"/>
+              <path d="M 48,120 Q 74,111 98,124 Q 122,111 148,120 L 151,70 Q 122,62 98,76 Q 74,62 45,70 Z" fill="#b7d49c" stroke="#1f2937" stroke-width="2"/>
+              <path d="M 52,116 Q 76,108 98,120 L 98,73 Q 76,61 50,68 Z" fill="#e9f7d9" stroke="#1f2937" stroke-width="2"/>
+              <path d="M 144,116 Q 120,108 98,120 L 98,73 Q 120,61 146,68 Z" fill="#dff2c7" stroke="#1f2937" stroke-width="2"/>
+            </g>
+            <g>
+              <path d="M 66,158 Q 108,108 152,32" fill="none" stroke="#1f2937" stroke-width="2.5" stroke-linecap="round"/>
+              <ellipse cx="96" cy="112" rx="11" ry="5.5" transform="rotate(-55 96 112)" fill="#4cb57a" stroke="#1f2937" stroke-width="1.8"/>
+              <ellipse cx="107" cy="96" rx="11" ry="5.5" transform="rotate(-55 107 96)" fill="#4cb57a" stroke="#1f2937" stroke-width="1.8"/>
+              <ellipse cx="118" cy="80" rx="11" ry="5.5" transform="rotate(-55 118 80)" fill="#4cb57a" stroke="#1f2937" stroke-width="1.8"/>
+              <ellipse cx="129" cy="64" rx="11" ry="5.5" transform="rotate(-55 129 64)" fill="#4cb57a" stroke="#1f2937" stroke-width="1.8"/>
+              <ellipse cx="140" cy="48" rx="10.5" ry="5" transform="rotate(-55 140 48)" fill="#4cb57a" stroke="#1f2937" stroke-width="1.8"/>
+              <ellipse cx="152" cy="30" rx="11" ry="5.5" transform="rotate(-62 152 30)" fill="#4cb57a" stroke="#1f2937" stroke-width="1.8"/>
+              <ellipse cx="112" cy="118" rx="11" ry="5.5" transform="rotate(-12 112 118)" fill="#5ec489" stroke="#1f2937" stroke-width="1.8"/>
+              <ellipse cx="123" cy="102" rx="11" ry="5.5" transform="rotate(-12 123 102)" fill="#5ec489" stroke="#1f2937" stroke-width="1.8"/>
+              <ellipse cx="134" cy="86" rx="11" ry="5.5" transform="rotate(-12 134 86)" fill="#5ec489" stroke="#1f2937" stroke-width="1.8"/>
+              <ellipse cx="145" cy="70" rx="11" ry="5.5" transform="rotate(-12 145 70)" fill="#5ec489" stroke="#1f2937" stroke-width="1.8"/>
+              <ellipse cx="155" cy="54" rx="10.5" ry="5" transform="rotate(-12 155 54)" fill="#5ec489" stroke="#1f2937" stroke-width="1.8"/>
+            </g>
+          </svg>
+        </div>
+
+        <span class="px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 inline-block mb-2">
+          <i class="fa-solid fa-circle-check mr-1"></i>Informe Ejecutivo de Auditoría Forense · Infortec
+        </span>
+
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+          Autor Identificado: <span class="text-infortec-cyan">Juan Ponce</span>
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300 mt-2 max-w-lg mx-auto">
+          La intervención técnica mediante sentencias <strong class="text-white">DDL</strong> y <strong class="text-white">DML</strong> ha restaurado la integridad completa de los servidores del <strong class="text-white">I.E.S. Jacarandá (Brenes - Sevilla)</strong>.
+        </p>
+      </div>
+
+      <!-- Cuerpo del informe ejecutivo -->
+      <div class="p-6 sm:p-7">
+        <div class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs font-mono">
+          <div>
+            <span class="text-slate-400 block mb-0.5">SUJETO RESPONSABLE:</span>
+            <span class="text-infortec-navy font-extrabold text-sm">Juan Ponce (2º DAW · Exp. #104)</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block mb-0.5">TERMINAL E IP AUDITADA:</span>
+            <span class="text-slate-800 font-bold">PC-TIC2-08 · 192.168.10.45</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block mb-0.5">ID DE SESIÓN INTERCEPTADO:</span>
+            <span class="text-infortec-blue font-bold">USR-884 (Turno Tarde · Aula TIC 2)</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block mb-0.5">DICTAMEN DE INTEGRIDAD:</span>
+            <span class="text-emerald-600 font-extrabold">Sistema Asegurado · Nota restaurada a 4</span>
+          </div>
+        </div>
+
+        <div class="w-full mt-5">
+          <p class="text-xs font-mono uppercase tracking-wider text-infortec-navy font-bold mb-2.5">
+            Competencias SQL Certificadas en la Intervención:
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-infortec-blue font-mono font-semibold text-xs border border-sky-200">CREATE TABLE</span>
+            <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-infortec-blue font-mono font-semibold text-xs border border-sky-200">ALTER TABLE</span>
+            <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-infortec-blue font-mono font-semibold text-xs border border-sky-200">CONSTRAINT CHECK</span>
+            <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-infortec-blue font-mono font-semibold text-xs border border-sky-200">DROP TABLE</span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-mono font-semibold text-xs border border-emerald-200">INSERT INTO</span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-mono font-semibold text-xs border border-emerald-200">UPDATE</span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-mono font-semibold text-xs border border-emerald-200">DELETE</span>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap gap-3 justify-end w-full pt-4 border-t border-slate-100">
+          <button onclick="closeVictoryModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl transition cursor-pointer">
+            Seguir Auditando Tablas
+          </button>
+          <button onclick="restartFullGame()" class="px-5 py-2.5 bg-infortec-blue hover:bg-sky-700 text-white font-bold text-xs rounded-xl shadow-sm transition cursor-pointer">
+            <i class="fa-solid fa-rotate-right mr-1.5"></i>Nueva Auditoría Completa
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * CONFIGURACIÓN DE LAS 7 FASES DE AUDITORÍA SQL (INFORTEC · I.E.S. JACARANDÁ - BRENES, SEVILLA)
+     */
+    const PHASES = [
+      {
+        id: 1,
+        shortName: "CREATE",
+        tag: "DDL · CREATE TABLE",
+        title: "1. Reconstruir la Tabla de Auditoría",
+        icon: "fa-table-columns",
+        story: "El incidente de seguridad en el servidor del I.E.S. Jacarandá comenzó con la eliminación de la tabla de registros de acceso para ocultar quién operó fuera de horario.",
+        task: `Crea la tabla <code class="text-infortec-navy font-bold font-mono bg-white border border-slate-200 px-1.5 py-0.5 rounded">logs_acceso</code> con exactamente las columnas: <code class="text-infortec-blue font-bold font-mono">id</code> (INT), <code class="text-infortec-blue font-bold font-mono">usuario</code> (VARCHAR(50)), <code class="text-infortec-blue font-bold font-mono">ip_origen</code> (VARCHAR(20)) y <code class="text-infortec-blue font-bold font-mono">accion</code> (VARCHAR(50)).`,
+        hint: "Ejemplo de sintaxis DDL:\nCREATE TABLE logs_acceso (\n  id INT,\n  usuario VARCHAR(50),\n  ip_origen VARCHAR(20),\n  accion VARCHAR(50)\n);",
+        placeholder: "CREATE TABLE logs_acceso (\n  id INT,\n  usuario VARCHAR(50),\n  ip_origen VARCHAR(20),\n  accion VARCHAR(50)\n);",
+        validate: (sql) => {
+          const clean = normalizeSQL(sql);
+          if (!clean.includes("create table") || !clean.includes("logs_acceso")) {
+            return { ok: false, msg: "Debes usar CREATE TABLE logs_acceso (...)." };
+          }
+          const tableExists = alasql.tables.logs_acceso !== undefined;
+          if (!tableExists) {
+            return { ok: false, msg: "La tabla logs_acceso no se ha creado correctamente." };
+          }
+          const cols = getTableColumns("logs_acceso");
+          const required = ["id", "usuario", "ip_origen", "accion"];
+          const missing = required.filter(c => !cols.includes(c));
+          if (missing.length > 0) {
+            return { ok: false, msg: `Faltan las siguientes columnas en logs_acceso: ${missing.join(", ")}.` };
+          }
+          return { ok: true };
+        },
+        onSuccess: () => {
+          alasql("INSERT INTO logs_acceso VALUES (1, 'prof_martinez', '192.168.10.12', 'CONSULTA_ACTAS')");
+          alasql("INSERT INTO logs_acceso VALUES (2, 'USR-884', '192.168.10.45', 'BORRADO_TABLA_LOGS')");
+          alasql("INSERT INTO logs_acceso VALUES (3, 'secretaria_01', '192.168.10.05', 'BACKUP_DIARIO')");
+          return {
+            clueTitle: "Evidencia #1: IP del Aula TIC 2 Localizada",
+            clueText: "Backup restaurado en logs_acceso: el identificador 'USR-884' ejecutó el borrado desde la IP 192.168.10.45 (Puesto PC-TIC2-08).",
+            systemMsg: "¡Tabla 'logs_acceso' creada! Se ha restaurado el volcado de seguridad. La fila 2 vincula la IP 192.168.10.45 al puesto PC-TIC2-08."
+          };
+        }
+      },
+      {
+        id: 2,
+        shortName: "ALTER",
+        tag: "DDL · ALTER TABLE",
+        title: "2. Restaurar Columna de Equipos en Alumnos",
+        icon: "fa-pen-to-square",
+        story: "Sabemos que la intrusión partió del terminal PC-TIC2-08 del Aula de Informática 2, pero la tabla 'alumnos' perdió el atributo donde se asignaba el ordenador a cada estudiante.",
+        task: `Modifica la tabla <code class="text-infortec-navy font-bold font-mono bg-white border border-slate-200 px-1.5 py-0.5 rounded">alumnos</code> añadiendo la columna <code class="text-infortec-blue font-bold font-mono">equipo_asignado</code> de tipo <code class="text-infortec-blue font-bold font-mono">VARCHAR(20)</code> mediante <code class="text-infortec-navy font-bold font-mono">ALTER TABLE</code>.`,
+        hint: "Usa la cláusula ADD COLUMN:\nALTER TABLE alumnos ADD COLUMN equipo_asignado VARCHAR(20);",
+        placeholder: "ALTER TABLE alumnos ADD COLUMN equipo_asignado VARCHAR(20);",
+        validate: (sql) => {
+          const clean = normalizeSQL(sql);
+          if (!clean.includes("alter table") || !clean.includes("alumnos") || !clean.includes("add")) {
+            return { ok: false, msg: "Debes usar ALTER TABLE alumnos ADD COLUMN equipo_asignado VARCHAR(20)." };
+          }
+          const cols = getTableColumns("alumnos");
+          if (!cols.includes("equipo_asignado")) {
+            return { ok: false, msg: "La columna 'equipo_asignado' aún no aparece en la tabla 'alumnos'." };
+          }
+          return { ok: true };
+        },
+        onSuccess: () => {
+          alasql("UPDATE alumnos SET equipo_asignado = 'PC-TIC2-03' WHERE id = 101");
+          alasql("UPDATE alumnos SET equipo_asignado = 'PC-TIC2-08' WHERE id = 102");
+          alasql("UPDATE alumnos SET equipo_asignado = 'PC-TIC2-11' WHERE id = 103");
+          alasql("UPDATE alumnos SET equipo_asignado = 'PC-TIC2-08' WHERE id = 104");
+          alasql("UPDATE alumnos SET equipo_asignado = 'PC-TIC2-15' WHERE id = 105");
+          return {
+            clueTitle: "Evidencia #2: Sospechosos en el PC-TIC2-08",
+            clueText: "Al cruzar el inventario del Aula TIC 2, solo dos estudiantes usaron el puesto PC-TIC2-08 ese día: Elena Gómez (Mañana) y Juan Ponce (Tarde).",
+            systemMsg: "¡Columna 'equipo_asignado' añadida! El inventario vincula el PC-TIC2-08 a Elena Gómez y Juan Ponce. Ejecuta 'SELECT * FROM alumnos;' para inspeccionar."
+          };
+        }
+      },
+      {
+        id: 3,
+        shortName: "CONSTRAINT",
+        tag: "DDL · CONSTRAINT CHECK",
+        title: "3. Blindar la Integridad de las Notas",
+        icon: "fa-lock",
+        story: "Detectamos intentos de inyectar calificaciones fuera de rango (como un 99 en Bases de Datos) aprovechando que la tabla 'notas' carece de reglas de validación.",
+        task: `Añade una restricción <code class="text-infortec-navy font-bold font-mono bg-white border border-slate-200 px-1.5 py-0.5 rounded">CONSTRAINT</code> llamada <code class="text-infortec-blue font-bold font-mono">chk_nota</code> en la tabla <code class="text-infortec-navy font-bold font-mono">notas</code> para garantizar que <code class="text-infortec-blue font-bold font-mono">nota</code> esté entre 0 y 10 (<code class="text-infortec-navy font-bold font-mono">CHECK (nota >= 0 AND nota <= 10)</code>).`,
+        hint: "Utiliza ALTER TABLE junto con ADD CONSTRAINT:\nALTER TABLE notas ADD CONSTRAINT chk_nota CHECK (nota >= 0 AND nota <= 10);",
+        placeholder: "ALTER TABLE notas ADD CONSTRAINT chk_nota CHECK (nota >= 0 AND nota <= 10);",
+        validate: (sql) => {
+          const clean = normalizeSQL(sql);
+          const hasAlter = clean.includes("alter table") && clean.includes("notas");
+          const hasConstraint = clean.includes("constraint") && clean.includes("check");
+          const hasRange = (clean.includes("nota >= 0") || clean.includes("nota>=0") || clean.includes("between 0 and 10")) &&
+                           (clean.includes("nota <= 10") || clean.includes("nota<=10") || clean.includes("between 0 and 10"));
+          if (!hasAlter || !hasConstraint || !hasRange) {
+            return {
+              ok: false,
+              msg: "Asegúrate de usar: ALTER TABLE notas ADD CONSTRAINT chk_nota CHECK (nota >= 0 AND nota <= 10);"
+            };
+          }
+          return { ok: true };
+        },
+        onSuccess: () => {
+          window.dbConstraints.push("notas.chk_nota: CHECK (nota >= 0 AND nota <= 10)");
+          return {
+            clueTitle: "Evidencia #3: Intrusión Bloqueada en Turno de Tarde",
+            clueText: "La restricción chk_nota bloqueó un intento de insertar nota=99 a las 17:42h bajo la sesión 'USR-884'. Elena Gómez pertenece al turno de mañana.",
+            systemMsg: "¡Restricción 'chk_nota' activada! Se ha interceptado un paquete ilegal desde la sesión USR-884 en horario de tarde."
+          };
+        }
+      },
+      {
+        id: 4,
+        shortName: "DROP",
+        tag: "DDL · DROP TABLE",
+        title: "4. Eliminar la Tabla Trampa del Atacante",
+        icon: "fa-trash-can",
+        story: "El intruso alojó una tabla maliciosa llamada 'virus_backdoor' en el esquema del instituto para mantener persistencia y bloquear el cierre de actas.",
+        task: `Elimina por completo la tabla trampa <code class="text-rose-700 font-bold font-mono bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded">virus_backdoor</code> de la base de datos usando <code class="text-infortec-navy font-bold font-mono">DROP TABLE</code>.`,
+        hint: "Para eliminar una tabla completa y su estructura:\nDROP TABLE virus_backdoor;",
+        placeholder: "DROP TABLE virus_backdoor;",
+        validate: (sql) => {
+          const clean = normalizeSQL(sql);
+          if (!clean.includes("drop table") || !clean.includes("virus_backdoor")) {
+            return { ok: false, msg: "Debes ejecutar DROP TABLE virus_backdoor;" };
+          }
+          if (alasql.tables.virus_backdoor !== undefined) {
+            return { ok: false, msg: "La tabla 'virus_backdoor' todavía existe en la base de datos." };
+          }
+          return { ok: true };
+        },
+        onSuccess: () => {
+          return {
+            clueTitle: "Evidencia #4: Puerta Trasera Erradicada",
+            clueText: "Al eliminar 'virus_backdoor', el sistema liberó la caché de sesiones: USR-884 está vinculado directamente al expediente académico #104.",
+            systemMsg: "¡Tabla 'virus_backdoor' eliminada con éxito! El bloqueo del servidor ha desaparecido y se ha liberado el vínculo de sesión #104."
+          };
+        }
+      },
+      {
+        id: 5,
+        shortName: "INSERT",
+        tag: "DML · INSERT INTO",
+        title: "5. Registrar Trazabilidad de Rastreo",
+        icon: "fa-file-circle-plus",
+        story: "Necesitamos insertar una traza de auditoría en 'logs_acceso' para disparar el correlador de identidad y certificar oficialmente el titular del expediente #104.",
+        task: `Inserta un nuevo registro en <code class="text-infortec-navy font-bold font-mono bg-white border border-slate-200 px-1.5 py-0.5 rounded">logs_acceso</code> con: <code class="text-infortec-blue font-bold font-mono">id = 4</code>, <code class="text-infortec-blue font-bold font-mono">usuario = 'USR-884'</code>, <code class="text-infortec-blue font-bold font-mono">ip_origen = '192.168.10.45'</code> y <code class="text-infortec-blue font-bold font-mono">accion = 'RASTREO_EXP_104'</code>.`,
+        hint: "Usa la sentencia DML INSERT INTO:\nINSERT INTO logs_acceso (id, usuario, ip_origen, accion)\nVALUES (4, 'USR-884', '192.168.10.45', 'RASTREO_EXP_104');",
+        placeholder: "INSERT INTO logs_acceso (id, usuario, ip_origen, accion)\nVALUES (4, 'USR-884', '192.168.10.45', 'RASTREO_EXP_104');",
+        validate: (sql) => {
+          const clean = normalizeSQL(sql);
+          if (!clean.includes("insert into") || !clean.includes("logs_acceso")) {
+            return { ok: false, msg: "Debes usar INSERT INTO logs_acceso VALUES (...)." };
+          }
+          const rows = alasql("SELECT * FROM logs_acceso WHERE id = 4");
+          if (rows.length === 0) {
+            return { ok: false, msg: "No se encontró el registro con id = 4 en logs_acceso." };
+          }
+          const r = rows[0];
+          if (String(r.usuario).toUpperCase() !== "USR-884" || String(r.ip_origen) !== "192.168.10.45" || String(r.accion).toUpperCase() !== "RASTREO_EXP_104") {
+            return { ok: false, msg: "Los valores insertados no coinciden exactamente con los solicitados en el enunciado." };
+          }
+          return { ok: true };
+        },
+        onSuccess: () => {
+          return {
+            clueTitle: "Evidencia #5: ¡Autor Confirmado: JUAN PONCE!",
+            clueText: "El correlador de Infortec certifica al 100% que el expediente #104 y la sesión USR-884 corresponden al alumno JUAN PONCE.",
+            systemMsg: "¡IDENTIDAD CONFIRMADA! El sistema forense certifica que el autor del sabotaje es JUAN PONCE (Expediente #104). Procede a revertir sus cambios."
+          };
+        }
+      },
+      {
+        id: 6,
+        shortName: "UPDATE",
+        tag: "DML · UPDATE",
+        title: "6. Restaurar la Nota Real de Juan Ponce",
+        icon: "fa-marker",
+        story: "Al auditar la tabla 'notas', confirmamos que Juan Ponce alteró su calificación en Bases de Datos poniéndose un 10 fraudulento (su nota real de examen fue un 4).",
+        task: `Actualiza la tabla <code class="text-infortec-navy font-bold font-mono bg-white border border-slate-200 px-1.5 py-0.5 rounded">notas</code> para establecer <code class="text-infortec-blue font-bold font-mono">nota = 4</code> donde <code class="text-infortec-blue font-bold font-mono">alumno</code> sea <code class="text-infortec-blue font-bold font-mono">'Juan Ponce'</code>.`,
+        hint: "Recuerda incluir siempre la cláusula WHERE en un UPDATE:\nUPDATE notas SET nota = 4 WHERE alumno = 'Juan Ponce';",
+        placeholder: "UPDATE notas SET nota = 4 WHERE alumno = 'Juan Ponce';",
+        validate: (sql) => {
+          const clean = normalizeSQL(sql);
+          if (!clean.includes("update") || !clean.includes("notas") || !clean.includes("where")) {
+            return { ok: false, msg: "Debes usar UPDATE notas SET nota = 4 WHERE alumno = 'Juan Ponce';" };
+          }
+          const juan = alasql("SELECT * FROM notas WHERE alumno = 'Juan Ponce'");
+          const otros = alasql("SELECT * FROM notas WHERE alumno <> 'Juan Ponce'");
+          if (juan.length === 0 || Number(juan[0].nota) !== 4) {
+            return { ok: false, msg: "La nota de Juan Ponce debe quedar exactamente en 4." };
+          }
+          const elena = otros.find(o => o.alumno === 'Elena Gómez');
+          if (elena && Number(elena.nota) === 4) {
+            return { ok: false, msg: "¡Atención! Modificaste las notas de todos los alumnos. Restaura la fase y usa WHERE alumno = 'Juan Ponce'." };
+          }
+          return { ok: true };
+        },
+        onSuccess: () => {
+          return {
+            clueTitle: "Evidencia #6: Acta de Calificaciones Saneada",
+            clueText: "La nota fraudulenta (10) de Juan Ponce en Bases de Datos ha sido restablecida a su calificación legítima (4).",
+            systemMsg: "¡Calificación restaurada! El acta oficial de Bases de Datos del I.E.S. Jacarandá vuelve a reflejar los valores íntegros."
+          };
+        }
+      },
+      {
+        id: 7,
+        shortName: "DELETE",
+        tag: "DML · DELETE FROM",
+        title: "7. Revocar Privilegios de Administrador",
+        icon: "fa-user-slash",
+        story: "Última acción de remediación: Juan Ponce se otorgó permisos de 'SUPERADMIN_HACK' en la tabla 'permisos_admin' para conservar acceso privilegiado.",
+        task: `Elimina el registro de <code class="text-infortec-blue font-bold font-mono">'Juan Ponce'</code> de la tabla <code class="text-infortec-navy font-bold font-mono bg-white border border-slate-200 px-1.5 py-0.5 rounded">permisos_admin</code> mediante <code class="text-infortec-navy font-bold font-mono">DELETE FROM</code>.`,
+        hint: "Usa DELETE FROM con la condición WHERE adecuada:\nDELETE FROM permisos_admin WHERE usuario = 'Juan Ponce';",
+        placeholder: "DELETE FROM permisos_admin WHERE usuario = 'Juan Ponce';",
+        validate: (sql) => {
+          const clean = normalizeSQL(sql);
+          if (!clean.includes("delete") || !clean.includes("permisos_admin") || !clean.includes("where")) {
+            return { ok: false, msg: "Debes usar DELETE FROM permisos_admin WHERE usuario = 'Juan Ponce';" };
+          }
+          const juan = alasql("SELECT * FROM permisos_admin WHERE usuario = 'Juan Ponce'");
+          const restantes = alasql("SELECT * FROM permisos_admin");
+          if (juan.length > 0) {
+            return { ok: false, msg: "El usuario 'Juan Ponce' sigue figurando en permisos_admin." };
+          }
+          if (restantes.length < 2) {
+            return { ok: false, msg: "¡Has borrado a los administradores legítimos del centro! Restaura la fase y filtra con WHERE usuario = 'Juan Ponce'." };
+          }
+          return { ok: true };
+        },
+        onSuccess: () => {
+          return {
+            clueTitle: "Evidencia #7: Auditoría Cerrada · Sistema Protegido",
+            clueText: "Privilegios de Juan Ponce revocados. Todas las operaciones DDL y DML han sido verificadas por Infortec.",
+            systemMsg: "¡AUDITORÍA COMPLETADA! Has erradicado la intrusión y cerrado las 7 fases del caso en el I.E.S. Jacarandá."
+          };
+        }
+      }
+    ];
+
+    // Estado global de la aplicación
+    let currentPhaseIndex = 0;
+    let completedPhases = new Set();
+    let unlockedClues = [];
+    let phaseSnapshot = null;
+    window.dbConstraints = [];
+
+    /**
+     * Inicializa la base de datos en memoria con AlaSQL
+     */
+    function initDatabase() {
+      alasql("DROP TABLE IF EXISTS alumnos");
+      alasql("DROP TABLE IF EXISTS notas");
+      alasql("DROP TABLE IF EXISTS logs_acceso");
+      alasql("DROP TABLE IF EXISTS virus_backdoor");
+      alasql("DROP TABLE IF EXISTS permisos_admin");
+      window.dbConstraints = [];
+
+      alasql(`
+        CREATE TABLE alumnos (
+          id INT,
+          nombre VARCHAR(60),
+          curso VARCHAR(20),
+          turno VARCHAR(15)
+        )
+      `);
+      alasql("INSERT INTO alumnos VALUES (101, 'Carlos Mendoza', '1º DAW', 'Mañana')");
+      alasql("INSERT INTO alumnos VALUES (102, 'Elena Gómez', '2º DAW', 'Mañana')");
+      alasql("INSERT INTO alumnos VALUES (103, 'Lucía Fernández', '2º ASIR', 'Tarde')");
+      alasql("INSERT INTO alumnos VALUES (104, 'Juan Ponce', '2º DAW', 'Tarde')");
+      alasql("INSERT INTO alumnos VALUES (105, 'David Morales', '1º ASIR', 'Tarde')");
+
+      alasql(`
+        CREATE TABLE notas (
+          id_nota INT,
+          alumno VARCHAR(60),
+          modulo VARCHAR(40),
+          nota INT
+        )
+      `);
+      alasql("INSERT INTO notas VALUES (1, 'Carlos Mendoza', 'Bases de Datos', 7)");
+      alasql("INSERT INTO notas VALUES (2, 'Elena Gómez', 'Bases de Datos', 9)");
+      alasql("INSERT INTO notas VALUES (3, 'Lucía Fernández', 'Bases de Datos', 8)");
+      alasql("INSERT INTO notas VALUES (4, 'Juan Ponce', 'Bases de Datos', 10)");
+      alasql("INSERT INTO notas VALUES (5, 'David Morales', 'Bases de Datos', 6)");
+
+      alasql(`
+        CREATE TABLE virus_backdoor (
+          id INT,
+          payload VARCHAR(100),
+          estado VARCHAR(20)
+        )
+      `);
+      alasql("INSERT INTO virus_backdoor VALUES (666, 'ROOTKIT_JACARANDA_BYPASS', 'ACTIVO')");
+
+      alasql(`
+        CREATE TABLE permisos_admin (
+          id INT,
+          usuario VARCHAR(60),
+          rol VARCHAR(30)
+        )
+      `);
+      alasql("INSERT INTO permisos_admin VALUES (1, 'Jefatura_Estudios', 'ADMIN_TOTAL')");
+      alasql("INSERT INTO permisos_admin VALUES (2, 'Secretaria_Brenes', 'ADMIN_ACADEMICO')");
+      alasql("INSERT INTO permisos_admin VALUES (3, 'Juan Ponce', 'SUPERADMIN_HACK')");
+
+      savePhaseSnapshot();
+    }
+
+    function savePhaseSnapshot() {
+      const snapshot = {
+        tables: {},
+        constraints: [...window.dbConstraints]
+      };
+      Object.keys(alasql.tables).forEach(tableName => {
+        if (tableName !== "alasql") {
+          snapshot.tables[tableName] = {
+            columns: alasql.tables[tableName].columns ? JSON.parse(JSON.stringify(alasql.tables[tableName].columns)) : [],
+            data: JSON.parse(JSON.stringify(alasql.tables[tableName].data || []))
+          };
+        }
+      });
+      phaseSnapshot = snapshot;
+    }
+
+    function resetCurrentPhase() {
+      if (!phaseSnapshot) return;
+      Object.keys(alasql.tables).forEach(t => {
+        if (t !== "alasql") {
+          alasql(`DROP TABLE IF EXISTS ${t}`);
+        }
+      });
+      Object.entries(phaseSnapshot.tables).forEach(([tableName, info]) => {
+        if (info.columns && info.columns.length > 0) {
+          const colDefs = info.columns.map(c => `${c.columnid} ${c.dbtypeid || 'VARCHAR(50)'}`).join(", ");
+          alasql(`CREATE TABLE ${tableName} (${colDefs})`);
+        } else {
+          alasql(`CREATE TABLE ${tableName}`);
+        }
+        info.data.forEach(row => {
+          alasql.tables[tableName].data.push(JSON.parse(JSON.stringify(row)));
+        });
+      });
+      window.dbConstraints = [...phaseSnapshot.constraints];
+      document.getElementById("sqlEditor").value = "";
+      appendConsoleMessage("info", `Instantánea de la Fase ${currentPhaseIndex + 1} restaurada correctamente.`);
+    }
+
+    function normalizeSQL(sql) {
+      return sql
+        .replace(/--.*$/gm, "")
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/\s+/g, " ")
+        .replace(/;+\s*$/, "")
+        .trim()
+        .toLowerCase();
+    }
+
+    function getTableColumns(tableName) {
+      const tbl = alasql.tables[tableName];
+      if (!tbl) return [];
+      if (tbl.columns && tbl.columns.length > 0) {
+        return tbl.columns.map(c => c.columnid.toLowerCase());
+      }
+      if (tbl.data && tbl.data.length > 0) {
+        return Object.keys(tbl.data[0]).map(k => k.toLowerCase());
+      }
+      return [];
+    }
+
+    function executeUserSQL() {
+      const editor = document.getElementById("sqlEditor");
+      const rawSQL = editor.value.trim();
+
+      if (!rawSQL) {
+        appendConsoleMessage("warn", "Introduce una sentencia SQL antes de pulsar Ejecutar.");
+        return;
+      }
+
+      const phase = PHASES[currentPhaseIndex];
+      const clean = normalizeSQL(rawSQL);
+
+      if (clean.startsWith("select")) {
+        try {
+          const res = alasql(rawSQL);
+          renderQueryResult(rawSQL, res);
+          document.getElementById("queryStatusBadge").textContent = "Consulta SELECT ejecutada";
+        } catch (err) {
+          appendConsoleMessage("error", `Error de sintaxis SQL: ${err.message}`);
+        }
+        return;
+      }
+
+      try {
+        const res = alasql(rawSQL);
+        renderQueryResult(rawSQL, res);
+
+        if (!completedPhases.has(phase.id)) {
+          const check = phase.validate(rawSQL);
+          if (check.ok) {
+            completeCurrentPhase();
+          } else {
+            appendConsoleMessage("warn", `Sentencia ejecutada en el motor, pero aún no cumple el requerimiento de la Fase ${phase.id}: ${check.msg}`);
+          }
+        } else {
+          appendConsoleMessage("info", "Sentencia ejecutada correctamente. Esta fase ya figura como validada.");
+        }
+      } catch (err) {
+        appendConsoleMessage("error", `Error SQL: ${err.message}`);
+        document.getElementById("queryStatusBadge").textContent = "Error en consulta";
+      }
+    }
+
+    function completeCurrentPhase() {
+      const phase = PHASES[currentPhaseIndex];
+      completedPhases.add(phase.id);
+
+      const outcome = phase.onSuccess();
+      unlockedClues.push({
+        phaseId: phase.id,
+        title: outcome.clueTitle,
+        text: outcome.clueText
+      });
+
+      appendConsoleMessage("success", outcome.systemMsg);
+      document.getElementById("queryStatusBadge").textContent = `Fase ${phase.id} Validada`;
+
+      updateProgressUI();
+      renderClues();
+      renderPhaseSteps();
+
+      if (completedPhases.size === PHASES.length) {
+        setTimeout(() => {
+          openVictoryModal();
+        }, 700);
+      } else {
+        document.getElementById("nextPhaseBtn").classList.remove("hidden");
+      }
+    }
+
+    function goToNextPhase() {
+      if (currentPhaseIndex < PHASES.length - 1) {
+        currentPhaseIndex++;
+        savePhaseSnapshot();
+        loadPhaseUI(currentPhaseIndex);
+      }
+    }
+
+    function selectPhase(index) {
+      if (index <= completedPhases.size) {
+        currentPhaseIndex = index;
+        loadPhaseUI(index);
+      }
+    }
+
+    function loadPhaseUI(index) {
+      const phase = PHASES[index];
+      document.getElementById("phaseBadge").textContent = `Fase ${phase.id} de ${PHASES.length}`;
+      document.getElementById("missionTag").textContent = phase.tag;
+      document.getElementById("missionTitle").textContent = phase.title;
+      document.getElementById("missionIcon").className = `fa-solid ${phase.icon} text-lg`;
+      document.getElementById("missionStory").textContent = phase.story;
+      document.getElementById("missionTask").innerHTML = phase.task;
+
+      const hintBox = document.getElementById("hintBox");
+      hintBox.classList.add("hidden");
+      hintBox.textContent = phase.hint;
+
+      const editor = document.getElementById("sqlEditor");
+      editor.value = "";
+      editor.placeholder = `-- Ejemplo de estructura esperada:\n${phase.placeholder}`;
+
+      const nextBtn = document.getElementById("nextPhaseBtn");
+      if (completedPhases.has(phase.id) && index < PHASES.length - 1) {
+        nextBtn.classList.remove("hidden");
+      } else {
+        nextBtn.classList.add("hidden");
+      }
+
+      renderPhaseSteps();
+    }
+
+    function renderPhaseSteps() {
+      const container = document.getElementById("phaseStepsContainer");
+      container.innerHTML = "";
+
+      PHASES.forEach((p, idx) => {
+        const isCompleted = completedPhases.has(p.id);
+        const isCurrent = idx === currentPhaseIndex;
+        const isLocked = idx > completedPhases.size;
+
+        let btnClass = "flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-[10px] font-mono font-bold transition ";
+        if (isCompleted) {
+          btnClass += "bg-emerald-50 border-emerald-300 text-emerald-700 cursor-pointer hover:bg-emerald-100";
+        } else if (isCurrent) {
+          btnClass += "bg-infortec-navy border-infortec-blue text-white active-step-ring cursor-pointer";
+        } else {
+          btnClass += "bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed";
+        }
+
+        const btn = document.createElement("button");
+        btn.className = btnClass;
+        btn.disabled = isLocked;
+        btn.onclick = () => selectPhase(idx);
+        btn.innerHTML = `
+          <span class="text-xs mb-0.5">${isCompleted ? '<i class="fa-solid fa-check text-emerald-600"></i>' : p.id}</span>
+          <span class="truncate w-full text-center">${p.shortName}</span>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function updateProgressUI() {
+      const count = completedPhases.size;
+      const pct = Math.round((count / PHASES.length) * 100);
+      document.getElementById("progressText").textContent = `${count} / ${PHASES.length} Fases`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    function renderClues() {
+      const list = document.getElementById("cluesList");
+      document.getElementById("cluesCount").textContent = `${unlockedClues.length} ${unlockedClues.length === 1 ? 'evidencia' : 'evidencias'}`;
+
+      if (unlockedClues.length === 0) return;
+
+      list.innerHTML = "";
+      unlockedClues.slice().reverse().forEach(clue => {
+        const item = document.createElement("div");
+        item.className = "bg-slate-50 border border-slate-200 rounded-xl p-3 animate-fade-in";
+        item.innerHTML = `
+          <div class="flex items-center gap-1.5 text-xs font-bold text-infortec-navy mb-1">
+            <i class="fa-solid fa-fingerprint text-infortec-blue"></i>
+            <span>${clue.title}</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">${clue.text}</p>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function quickInspect(query) {
+      const editor = document.getElementById("sqlEditor");
+      editor.value = query;
+      executeUserSQL();
+    }
+
+    function renderQueryResult(sql, result) {
+      const consoleEl = document.getElementById("consoleOutput");
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "border-b border-slate-200 pb-3.5 animate-fade-in";
+
+      const cmdHeader = document.createElement("div");
+      cmdHeader.className = "text-infortec-navy font-semibold mb-2 flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200/70";
+      cmdHeader.innerHTML = `<span class="text-infortec-blue font-bold">SQL&gt;</span> <span>${escapeHTML(sql)}</span>`;
+      wrapper.appendChild(cmdHeader);
+
+      if (Array.isArray(result)) {
+        if (result.length === 0) {
+          const emptyMsg = document.createElement("div");
+          emptyMsg.className = "text-slate-500 italic pl-3";
+          emptyMsg.textContent = "(0 filas devueltas)";
+          wrapper.appendChild(emptyMsg);
+        } else {
+          const cols = Object.keys(result[0]);
+          const tableContainer = document.createElement("div");
+          tableContainer.className = "overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-2xs";
+
+          let html = `<table class="w-full text-left border-collapse text-xs"><thead><tr class="bg-infortec-navy text-white">`;
+          cols.forEach(c => {
+            html += `<th class="py-2 px-3 font-bold uppercase tracking-wider">${escapeHTML(c)}</th>`;
+          });
+          html += `</tr></thead><tbody class="divide-y divide-slate-200">`;
+
+          result.forEach((row, rIdx) => {
+            html += `<tr class="${rIdx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70'} hover:bg-sky-50/70 transition">`;
+            cols.forEach(c => {
+              const val = row[c] === null || row[c] === undefined ? '<span class="text-slate-400 italic">NULL</span>' : escapeHTML(String(row[c]));
+              html += `<td class="py-2 px-3 text-slate-700 font-medium">${val}</td>`;
+            });
+            html += `</tr>`;
+          });
+
+          html += `</tbody></table>`;
+          tableContainer.innerHTML = html;
+          wrapper.appendChild(tableContainer);
+        }
+      } else {
+        const okMsg = document.createElement("div");
+        okMsg.className = "text-slate-600 pl-3";
+        okMsg.textContent = `Operación ejecutada correctamente (Código de retorno: ${JSON.stringify(result)}).`;
+        wrapper.appendChild(okMsg);
+      }
+
+      consoleEl.prepend(wrapper);
+    }
+
+    function appendConsoleMessage(type, text) {
+      const consoleEl = document.getElementById("consoleOutput");
+      const box = document.createElement("div");
+      box.className = "p-3.5 rounded-xl border text-xs leading-relaxed animate-fade-in flex items-start gap-2.5 ";
+
+      if (type === "success") {
+        box.className += "bg-emerald-50 border-emerald-200 text-emerald-900";
+        box.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 text-sm mt-0.5"></i><div><strong class="block text-emerald-800 mb-0.5">¡REQUERIMIENTO VALIDADO!</strong>${escapeHTML(text)}</div>`;
+      } else if (type === "error") {
+        box.className += "bg-rose-50 border-rose-200 text-rose-900";
+        box.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600 text-sm mt-0.5"></i><div>${escapeHTML(text)}</div>`;
+      } else if (type === "warn") {
+        box.className += "bg-amber-50 border-amber-200 text-amber-900";
+        box.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600 text-sm mt-0.5"></i><div>${escapeHTML(text)}</div>`;
+      } else {
+        box.className += "bg-sky-50 border-sky-200 text-slate-700";
+        box.innerHTML = `<i class="fa-solid fa-circle-info text-infortec-blue text-sm mt-0.5"></i><div>${escapeHTML(text)}</div>`;
+      }
+
+      consoleEl.prepend(box);
+    }
+
+    function toggleHint() {
+      const hintBox = document.getElementById("hintBox");
+      hintBox.classList.toggle("hidden");
+    }
+
+    function clearEditor() {
+      document.getElementById("sqlEditor").value = "";
+      document.getElementById("sqlEditor").focus();
+    }
+
+    function openSchemaModal() {
+      const modal = document.getElementById("schemaModal");
+      const content = document.getElementById("schemaModalContent");
+      content.innerHTML = "";
+
+      const tableNames = Object.keys(alasql.tables).filter(t => t !== "alasql");
+
+      tableNames.forEach(tName => {
+        const tbl = alasql.tables[tName];
+        const cols = tbl.columns && tbl.columns.length > 0
+          ? tbl.columns
+          : (tbl.data && tbl.data.length > 0 ? Object.keys(tbl.data[0]).map(k => ({ columnid: k, dbtypeid: 'ANY' })) : []);
+
+        const card = document.createElement("div");
+        card.className = "bg-white border border-slate-200 rounded-xl p-4 shadow-2xs";
+
+        let colHTML = cols.map(c => `
+          <li class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0 text-xs font-mono">
+            <span class="text-slate-800 font-medium"><i class="fa-solid fa-columns text-infortec-blue mr-1.5"></i>${escapeHTML(c.columnid)}</span>
+            <span class="text-infortec-navy bg-sky-50 px-1.5 py-0.5 rounded text-[11px] font-semibold">${escapeHTML(c.dbtypeid || 'VARCHAR')}</span>
+          </li>
+        `).join("");
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-2 pb-2 border-b border-slate-200">
+            <span class="font-mono font-bold text-infortec-navy text-sm"><i class="fa-solid fa-table text-infortec-blue mr-1.5"></i>${escapeHTML(tName)}</span>
+            <span class="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">${(tbl.data || []).length} filas</span>
+          </div>
+          <ul class="space-y-0.5">${colHTML || '<li class="text-xs text-slate-400 italic">Sin columnas definidas</li>'}</ul>
+        `;
+        content.appendChild(card);
+      });
+
+      if (window.dbConstraints.length > 0) {
+        const cCard = document.createElement("div");
+        cCard.className = "md:col-span-2 bg-emerald-50 border border-emerald-200 rounded-xl p-4";
+        cCard.innerHTML = `
+          <h4 class="font-mono font-bold text-emerald-800 text-xs uppercase mb-2"><i class="fa-solid fa-shield-halved mr-1.5"></i>Restricciones Activas (CONSTRAINTS)</h4>
+          <ul class="text-xs font-mono text-emerald-900 space-y-1">
+            ${window.dbConstraints.map(c => `<li>• ${escapeHTML(c)}</li>`).join("")}
+          </ul>
+        `;
+        content.appendChild(cCard);
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSchemaModal() {
+      const modal = document.getElementById("schemaModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function openVictoryModal() {
+      const modal = document.getElementById("victoryModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeVictoryModal() {
+      const modal = document.getElementById("victoryModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function restartFullGame() {
+      closeVictoryModal();
+      currentPhaseIndex = 0;
+      completedPhases.clear();
+      unlockedClues = [];
+      initDatabase();
+      updateProgressUI();
+      document.getElementById("cluesList").innerHTML = `
+        <div class="text-xs text-slate-500 italic bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 text-center">
+          Sin hallazgos registrados todavía. Completa la Fase 1 para reconstruir la tabla de auditoría y extraer la primera evidencia.
+        </div>
+      `;
+      document.getElementById("cluesCount").textContent = "0 evidencias";
+      document.getElementById("consoleOutput").innerHTML = "";
+      appendConsoleMessage("info", "Nueva auditoría iniciada. Base de datos del I.E.S. Jacarandá restablecida al estado inicial del incidente.");
+      loadPhaseUI(0);
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, function(m) {
+        return {
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[m];
+      });
+    }
+
+    document.addEventListener("keydown", function(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        if (document.activeElement.id === "sqlEditor") {
+          e.preventDefault();
+          executeUserSQL();
+        }
+      }
+    });
+
+    window.onload = function() {
+      initDatabase();
+      loadPhaseUI(0);
+      updateProgressUI();
+    };
+  </script>
+</body>
+</html>
